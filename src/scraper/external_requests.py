@@ -1,6 +1,4 @@
-import os
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -59,16 +57,8 @@ def selenium_soup(url: str) -> BeautifulSoup:
     for option in options:
         chrome_options.add_argument(option)
 
-    # Determine if running in GitHub Actions by checking for the environment variable
-    if 'GITHUB_ACTIONS' in os.environ:
-        # Use the pre-installed chromedriver path from environment variable
-        chrome_driver_path = os.environ.get('CHROMEDRIVER_PATH', '/usr/local/bin/chromedriver')
-        print(f"Using ChromeDriver at: {chrome_driver_path}")  # Debugging line to check path
-        chrome_service = Service(chrome_driver_path)
-        driver = webdriver.Chrome(service=chrome_service, options=chrome_options)
-    else:
-        # Use Selenium 4's built-in Selenium Manager for local environment
-        driver = webdriver.Chrome(options=chrome_options)
+    # Initialize WebDriver using Selenium 4's built-in Selenium Manager
+    driver = webdriver.Chrome(options=chrome_options)
 
     driver.get(url)  # Go to the page
     time.sleep(5)  # Pause to allow the page to fully load
