@@ -11,33 +11,25 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
-    - name: Set up Python
-      uses: actions/setup-python@v3
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
       with:
-        python-version: '3.9'
-
-    - name: Update system dependencies
-      run: sudo apt-get update
-
-    - name: Remove Chrome
-      run: sudo apt purge google-chrome-stable
-    
-    - name: Install Google Chrome
-      run: |
-        wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-        sudo apt install ./google-chrome-stable_current_amd64.deb
-
-    # Set up Chromedriver to match the installed version of Chrome
-    - name: Setup Chromedriver
-      uses: nanasess/setup-chromedriver@v2
+        enable-cache: true
 
     - name: Install Python dependencies
-      run: pip install -r requirements.txt
+      run: uv sync --frozen
+
+    - name: Install Google Chrome
+      run: |
+        sudo apt-get update
+        wget -q -O /tmp/google-chrome-stable_current_amd64.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+        sudo apt-get install -y /tmp/google-chrome-stable_current_amd64.deb
+        rm -f /tmp/google-chrome-stable_current_amd64.deb
 
     - name: Run script
-      run: python run_scraper.py
+      run: uv run python run_scraper.py
 
     - name: Configure git
       run: |
@@ -49,6 +41,10 @@ jobs:
         TZ: America/New_York
       run: |
         CURRENT_DATE=$(date +"%m/%d/%Y")
-        git add .
-        git commit -m "run ($CURRENT_DATE)" -a || echo "No changes to commit"
-        git push
+        git add data/wp_data.csv data/wp_ids.txt streamlit/scraper_status.txt
+        if git diff --cached --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "run ($CURRENT_DATE)"
+          git push
+        fi

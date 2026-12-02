@@ -2,7 +2,7 @@ from ..generic_scraper import GenericScraper
 from src.scraper.external_requests import request_soup
 import requests
 import re
-import PyPDF2
+from pypdf import PdfReader
 import io
 from datetime import datetime
 
@@ -76,7 +76,7 @@ class FedDallasScraper(GenericScraper):
 
                         # Get the date from PDF file. Complicated.
                         pdf_content = requests.get(link).content
-                        pdf_reader = PyPDF2.PdfReader(io.BytesIO(pdf_content))
+                        pdf_reader = PdfReader(io.BytesIO(pdf_content))
                     
                         # Extract the text from the second page
                         text = pdf_reader.pages[1].extract_text().replace('\n', ' ')
