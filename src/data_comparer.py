@@ -85,7 +85,7 @@ class HistoricDataComparer:
         # Check if there are any novel entries
         if novel_ids:
             # Filter the recently scraped data for only the novel entries
-            novel_df = df.loc[list(novel_ids)]
+            novel_df = df.loc[list(novel_ids)].copy()
             # Add an estimated publication date column to novel entries
             novel_df['est_PubDate'] = self.current_date
 
